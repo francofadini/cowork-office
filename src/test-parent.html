@@ -22,6 +22,11 @@
     <button id="flush">Flush</button>
     <a id="dl" download hidden>Download last save</a>
     <label><input type="checkbox" id="upload"> also POST saves to the test server</label>
+    <label>colours <select id="appearance">
+      <option value="">none (fallback)</option>
+      <option value="cream">cream / dark green</option>
+      <option value="dark">dark</option>
+    </select></label>
   </header>
   <iframe id="frame"></iframe>
   <pre id="log"></pre>
@@ -56,7 +61,7 @@
     if (e.source !== frame.contentWindow) return;
     var m = e.data;
     window.testState.messages.push(m.type);
-    if (m.type === "loaded") { log("loaded → sending open"); sendOpen(current.bytes); }
+    if (m.type === "loaded") { log("loaded → sending appearance, open"); sendAppearance(); sendOpen(current.bytes); }
     else if (m.type === "ready") {
       window.testState.ready++;
       window.testState.lastReady = m.timings;
@@ -81,6 +86,32 @@
   document.getElementById("load").onclick = load;
   document.getElementById("reopen").onclick = function () { if (lastSave) sendOpen(lastSave); };
   document.getElementById("flush").onclick = function () { frame.contentWindow.postMessage({ type: "flush" }, "*"); };
+
+  // Palettes in the shape cowork sends (its theme variables, as its root style reads them).
+  var PALETTES = {
+    cream: {
+      "--background": "oklch(0.97 0.014 85)", "--foreground": "oklch(0.25 0.03 160)",
+      "--muted-foreground": "oklch(0.52 0.025 150)", "--border": "oklch(0.9 0.02 85)", "--input": "oklch(0.85 0.025 85)",
+      "--accent": "oklch(0.93 0.02 85)", "--primary": "oklch(0.38 0.08 160)", "--primary-foreground": "#fff",
+      "--popover": "oklch(0.985 0.008 85)", "--popover-foreground": "oklch(0.25 0.03 160)",
+      "--font-sans": "-apple-system, BlinkMacSystemFont, \"Inter Variable\", \"Segoe UI\", system-ui, sans-serif",
+    },
+    dark: {
+      "--background": "#000", "--foreground": "oklch(0.97 0 0)", "--muted-foreground": "oklch(0.708 0 0)",
+      "--border": "color-mix(in srgb, oklch(0.269 0 0) 80%, transparent)", "--input": "oklch(0.371 0 0)",
+      "--accent": "color-mix(in srgb, oklch(0.269 0 0) 70%, #000)", "--primary": "oklch(0.72 0.15 155)",
+      "--primary-foreground": "#000", "--popover": "oklch(0.205 0 0)", "--popover-foreground": "oklch(0.97 0 0)",
+    },
+  };
+  var appearanceSelect = document.getElementById("appearance");
+  function sendAppearance() {
+    var vars = PALETTES[appearanceSelect.value] || {};
+    document.body.style.background = vars["--background"] || "";
+    if (frame.contentWindow) frame.contentWindow.postMessage({ type: "appearance", vars: vars }, "*");
+  }
+  appearanceSelect.onchange = sendAppearance;
+  window.setAppearance = function (name) { appearanceSelect.value = name; sendAppearance(); };
+  if (new URLSearchParams(location.search).get("appearance")) appearanceSelect.value = new URLSearchParams(location.search).get("appearance");
   var q = new URLSearchParams(location.search);
   if (q.get("w")) { frame.style.flex = "none"; frame.style.width = q.get("w") + "px"; frame.style.height = (q.get("h") || 900) + "px"; frame.style.border = "1px solid #e5e5e5"; }
   if (q.get("bare")) { document.querySelector("header").style.display = "none"; logEl.style.display = "none"; }

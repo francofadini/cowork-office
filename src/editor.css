@@ -1,6 +1,10 @@
-html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+/* --cw-*: the embedder's colours, set by editor.js from an "appearance" message. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--cw-background, #fff); }
 body { display: flex; flex-direction: column; font: 11px -apple-system, "Segoe UI", sans-serif; }
 #editor { flex: 1; min-height: 0; }
 #editor > iframe, #placeholder { width: 100%; height: 100%; border: 0; display: block; }
-#notice { flex: none; height: 16px; line-height: 16px; padding: 0 8px; color: #8a8a8a; background: #fafafa; border-top: 1px solid #eee; text-align: right; white-space: nowrap; overflow: hidden; }
+#notice {
+  flex: none; height: 16px; line-height: 16px; padding: 0 8px; text-align: right; white-space: nowrap; overflow: hidden;
+  color: var(--cw-muted-foreground, #8a8a8a); background: var(--cw-background, #fafafa); border-top: 1px solid var(--cw-border, #eee);
+}
 #notice a { color: inherit; }

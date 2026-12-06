@@ -5,6 +5,8 @@
  *   URL      editor.html?kind=cell|word&name=<file name>[&lang=en|es][&ui=full][&autosave=<ms>][&user=<name>]
  *   parent → {type:"open", bytes:ArrayBuffer, name}   open (or reopen) a file
  *   parent → {type:"flush"}                           save now if there are unsaved edits
+ *   parent → {type:"appearance", vars:{...}}          the embedder's theme colours for the controls
+ *                                                     (cowork's theme variables, see README); any time
  *   editor → {type:"loaded"}                          the page listens (send "open" now)
  *   editor → {type:"ready", timings}                  the document is open and editable
  *   editor → {type:"save", bytes:ArrayBuffer, name}   a real .xlsx/.docx with the current content
@@ -19,7 +21,7 @@
   var kind = qs.get("kind") === "word" ? "word" : "cell";
   var lang = qs.get("lang") || "en";
   var name = qs.get("name") || (kind === "word" ? "Document.docx" : "Workbook.xlsx");
-  var CSS_VERSION = 11;
+  var CSS_VERSION = 12;
   var AUTOSAVE_MS = Number(qs.get("autosave") || 1000);
 
   var parentWin = window.parent !== window ? window.parent : null;
@@ -190,6 +192,7 @@
     var w = innerWindow();
     if (!w || w.document.getElementById("eo-inner-css")) return;
     w.document.documentElement.setAttribute("data-eo-kind", kind);
+    applyAppearance(w.document);
     var link = w.document.createElement("link");
     link.id = "eo-inner-css";
     link.rel = "stylesheet";
@@ -228,14 +231,59 @@
     "canvas-cell-title-border-hover", "canvas-cell-title-border-selected", "canvas-cell-title-text",
     "canvas-select-all-icon", "canvas-scroll-thumb", "canvas-scroll-thumb-hover", "canvas-scroll-thumb-pressed",
     "canvas-scroll-thumb-border", "canvas-scroll-thumb-border-hover", "canvas-scroll-thumb-border-pressed",
-    "canvas-scroll-arrow", "canvas-scroll-thumb-target", "background-normal", "background-toolbar"];
+    "canvas-scroll-arrow", "canvas-scroll-arrow-hover", "canvas-scroll-arrow-pressed", "canvas-scroll-thumb-target",
+    "canvas-scroll-thumb-target-hover", "canvas-scroll-thumb-target-pressed", "background-normal", "background-toolbar"];
   function applySkin(w) {
     var api = w.editor || (w.Asc && w.Asc.editor);
     if (!api || !api.asc_setSkin) return;
     var style = w.getComputedStyle(w.document.body);
+    // Always the light skin: a dark one would paint the cells and the page dark too.
     var skin = { name: "theme-light", type: "light" };
-    SKIN_TOKENS.forEach(function (t) { var v = style.getPropertyValue("--" + t).trim(); if (v) skin[t] = v; });
+    SKIN_TOKENS.forEach(function (t) { var v = toEngineColor(style.getPropertyValue("--" + t).trim()); if (v) skin[t] = v; });
     try { api.asc_setSkin(skin); } catch (e) { console.warn("skin", e); }
+  }
+
+  // The engine reads only #rrggbb and rgb()/rgba(); cowork's colours may be oklch() or color-mix().
+  var probe = null;
+  function toEngineColor(color) {
+    if (!color || !CSS.supports("color", color)) return color;
+    probe = probe || document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    probe.clearRect(0, 0, 1, 1);
+    probe.fillStyle = color;
+    probe.fillRect(0, 0, 1, 1);
+    var d = probe.getImageData(0, 0, 1, 1).data;
+    if (d[3] < 255) return "rgba(" + d[0] + "," + d[1] + "," + d[2] + "," + (d[3] / 255).toFixed(3) + ")";
+    return "#" + [d[0], d[1], d[2]].map(function (n) { return (n < 16 ? "0" : "") + n.toString(16); }).join("");
+  }
+
+  // ---- cowork's colours ("appearance") -------------------------------------------------
+  // The names of cowork's theme variables the editor paints its controls with; each lands on the
+  // editor's pages as --cw-<name>, read by editor.css and editor-inner.css.
+  var APPEARANCE_VARS = ["background", "foreground", "muted-foreground", "border", "input", "accent",
+    "primary", "primary-foreground", "popover", "popover-foreground", "font-sans"];
+  var appearance = {};
+  function setAppearance(vars) {
+    appearance = {};
+    if (vars && typeof vars === "object") {
+      APPEARANCE_VARS.forEach(function (n) {
+        var v = vars["--" + n] != null ? vars["--" + n] : vars[n];
+        if (typeof v === "string" && v.trim()) appearance[n] = v.trim();
+      });
+    }
+    applyAppearance(document);
+    var w = innerWindow();
+    if (w && w.document.getElementById("eo-inner-css")) {
+      applyAppearance(w.document);
+      applySkin(w);
+      w.dispatchEvent(new w.Event("resize"));
+    }
+  }
+  function applyAppearance(doc) {
+    var root = doc.documentElement.style;
+    APPEARANCE_VARS.forEach(function (n) {
+      if (appearance[n]) root.setProperty("--cw-" + n, appearance[n]);
+      else root.removeProperty("--cw-" + n);
+    });
   }
 
   // ---- the "server" the editor talks to through the socket stub ----------------
@@ -380,6 +428,7 @@
     if (!m || typeof m !== "object" || (parentWin && e.source !== parentWin)) return;
     if (m.type === "open" && m.bytes) open(m.bytes, m.name);
     else if (m.type === "flush") { if (dirty) save(); }
+    else if (m.type === "appearance") setAppearance(m.vars);
   });
   window.__eoOpen = open;   // for tests without a parent
   window.__eoSave = function () { dirty = true; return save(); };

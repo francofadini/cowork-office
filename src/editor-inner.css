@@ -1,54 +1,99 @@
-/* Injected into the editor frame when ui=small: cowork's look (see the sketches in the README) on top of
-   Euro-Office's own markup. One slim row of the most used buttons, white surfaces, light grey borders,
-   grey icons. It styles web-apps' markup and theme variables, so it must be checked again on every
-   Euro-Office update; with ui=full it is not loaded. editor.js re-sends the canvas colours below to the
-   engine (asc_setSkin) once this file has loaded, so the grid headers and scroll bars follow too. */
+/* Injected into the editor frame when ui=small: cowork's look on top of Euro-Office's own markup. One slim
+   row of the most used buttons, and every control in cowork's colours. It styles web-apps' markup and theme
+   variables, so it must be checked again on every Euro-Office update; with ui=full it is not loaded.
+
+   Colours come from the embedding page's "appearance" message: editor.js sets them on this frame's root as
+   --cw-<name> (cowork's theme names: background, foreground, muted-foreground, border, accent, primary...).
+   Each has a fallback, the neutral look used until an appearance arrives. Only the spreadsheet's cells and
+   the document's page stay white. editor.js re-sends the canvas colours below to the engine (asc_setSkin)
+   once this file has loaded and after each appearance, so the grid headers, scroll bars and the area
+   around the page follow too. */
 
 :root, body, body.theme-light {
   --eo-toolbar: 40px;
-  --eo-border: #e4e4e7;
-  --eo-muted: #71717a;
+  --eo-bg: var(--cw-background, #fff);
+  --eo-fg: var(--cw-foreground, #18181b);
+  --eo-muted: var(--cw-muted-foreground, #71717a);
+  --eo-border: var(--cw-border, #e4e4e7);
+  --eo-input: var(--cw-input, #d4d4d8);
+  --eo-accent: var(--cw-accent, #f4f4f5);
+  --eo-primary: var(--cw-primary, #2563eb);
+  --eo-primary-fg: var(--cw-primary-foreground, #fff);
+  --eo-popover: var(--cw-popover, #fff);
+  --eo-popover-fg: var(--cw-popover-foreground, var(--eo-fg));
+  --eo-font: var(--cw-font-sans, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --eo-radius: 6px;
+  /* A pressed or selected control: a light wash of the primary colour. */
+  --eo-selected: color-mix(in srgb, var(--eo-primary) 14%, var(--eo-bg));
+  /* Hover on a plain text control, like cowork's accent at 60%. */
+  --eo-hover: color-mix(in srgb, var(--eo-accent) 60%, var(--eo-bg));
 
   /* Interface */
-  --background-normal: #fff !important;
-  --background-toolbar: #fff !important;
-  --background-toolbar-additional: #fff !important;
-  --background-pane: #fff !important;
+  --background-normal: var(--eo-bg) !important;
+  --background-toolbar: var(--eo-bg) !important;
+  --background-toolbar-tab: var(--eo-bg) !important;
+  --background-toolbar-additional: var(--eo-bg) !important;
+  --background-pane: var(--eo-bg) !important;
+  --background-pane-additional: var(--eo-bg) !important;
+  --background-contrast-popover: var(--eo-popover) !important;
+  --background-accent-button: var(--eo-primary) !important;
+  --background-primary-dialog-button: var(--eo-primary) !important;
+  --highlight-primary-dialog-button-hover: color-mix(in srgb, var(--eo-primary) 88%, var(--eo-fg)) !important;
   --border-toolbar: var(--eo-border) !important;
+  --border-toolbar-active-panel-top: var(--eo-bg) !important;
+  --border-toolbar-active-tab: var(--eo-bg) !important;
   --border-divider: var(--eo-border) !important;
-  --border-regular-control: var(--eo-border) !important;
-  --border-control-focus: #2563eb !important;
-  --highlight-button-hover: #f4f4f5 !important;
-  --highlight-button-pressed: #e4e4e7 !important;
-  --highlight-button-pressed-hover: #d4d4d8 !important;
-  --icon-normal: #52525b !important;
-  --icon-normal-pressed: #18181b !important;
-  --text-normal: #18181b !important;
+  --border-regular-control: var(--eo-input) !important;
+  --border-preview-hover: var(--eo-input) !important;
+  --border-preview-select: var(--eo-primary) !important;
+  --border-control-focus: var(--eo-primary) !important;
+  --border-button-pressed-focus: var(--eo-primary) !important;
+  --border-contrast-popover: var(--eo-border) !important;
+  --highlight-button-hover: var(--eo-accent) !important;
+  --highlight-button-pressed: var(--eo-selected) !important;
+  --highlight-button-pressed-hover: color-mix(in srgb, var(--eo-primary) 22%, var(--eo-bg)) !important;
+  --highlight-text-select: var(--eo-primary) !important;
+  --icon-normal: var(--eo-muted) !important;
+  --icon-normal-pressed: var(--eo-fg) !important;
+  /* Most icons are line drawings in currentColor, coloured by these two. */
+  --icon-gray-primary: var(--eo-muted) !important;
+  --icon-gray-secondary: color-mix(in srgb, var(--eo-muted) 60%, var(--eo-bg)) !important;
+  --text-normal: var(--eo-fg) !important;
+  --text-normal-pressed: var(--eo-fg) !important;
   --text-secondary: var(--eo-muted) !important;
-  --text-tertiary: #a1a1aa !important;
-  --font-family-base-custom: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  --text-tertiary: color-mix(in srgb, var(--eo-muted) 70%, var(--eo-bg)) !important;
+  --text-link: var(--eo-primary) !important;
+  --text-link-hover: var(--eo-primary) !important;
+  --text-link-active: var(--eo-primary) !important;
+  --text-link-visited: var(--eo-primary) !important;
+  --text-inverse: var(--eo-primary-fg) !important;
+  --font-family-base-custom: var(--eo-font) !important;
 
-  /* Canvas (picked up by the engine through editor.js) */
-  --canvas-background: #fafafa !important;
-  --canvas-cell-title-background: #fafafa !important;
-  --canvas-cell-title-background-hover: #f4f4f5 !important;
-  --canvas-cell-title-background-selected: #e4e4e7 !important;
+  /* Canvas (handed to the engine by editor.js). Cells and the page itself stay white. */
+  --canvas-background: var(--eo-bg) !important;
+  --canvas-cell-title-background: var(--eo-bg) !important;
+  --canvas-cell-title-background-hover: var(--eo-accent) !important;
+  --canvas-cell-title-background-selected: var(--eo-selected) !important;
   --canvas-cell-title-border: var(--eo-border) !important;
-  --canvas-cell-title-border-hover: #d4d4d8 !important;
-  --canvas-cell-title-border-selected: #d4d4d8 !important;
+  --canvas-cell-title-border-hover: var(--eo-input) !important;
+  --canvas-cell-title-border-selected: var(--eo-input) !important;
   --canvas-cell-title-text: var(--eo-muted) !important;
-  --canvas-select-all-icon: #d4d4d8 !important;
-  --canvas-scroll-thumb: #f4f4f5 !important;
-  --canvas-scroll-thumb-hover: #e4e4e7 !important;
-  --canvas-scroll-thumb-pressed: #d4d4d8 !important;
+  --canvas-select-all-icon: var(--eo-input) !important;
+  --canvas-scroll-thumb: var(--eo-bg) !important;
+  --canvas-scroll-thumb-hover: var(--eo-accent) !important;
+  --canvas-scroll-thumb-pressed: var(--eo-input) !important;
   --canvas-scroll-thumb-border: var(--eo-border) !important;
-  --canvas-scroll-thumb-border-hover: #d4d4d8 !important;
-  --canvas-scroll-thumb-border-pressed: #a1a1aa !important;
-  --canvas-scroll-arrow: #a1a1aa !important;
-  --canvas-scroll-thumb-target: #d4d4d8 !important;
+  --canvas-scroll-thumb-border-hover: var(--eo-input) !important;
+  --canvas-scroll-thumb-border-pressed: var(--eo-muted) !important;
+  --canvas-scroll-arrow: var(--eo-muted) !important;
+  --canvas-scroll-arrow-hover: var(--eo-fg) !important;
+  --canvas-scroll-arrow-pressed: var(--eo-fg) !important;
+  --canvas-scroll-thumb-target: var(--eo-input) !important;
+  --canvas-scroll-thumb-target-hover: var(--eo-muted) !important;
+  --canvas-scroll-thumb-target-pressed: var(--eo-muted) !important;
   --canvas-page-border: var(--eo-border) !important;
 }
-body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; }
+body { font-family: var(--eo-font) !important; background: var(--eo-bg) !important; color: var(--eo-fg); }
 
 /* The row of tabs (Home / Insert / ...), the logo and the search button. */
 #toolbar .box-tabs { display: none !important; }
@@ -57,25 +102,27 @@ body, #viewport { top: 0 !important; }
 
 /* ---- One slim row of icon buttons --------------------------------------------------------------- */
 /* The row never wraps: a second line would be clipped by the fixed height and its buttons lost. */
-#toolbar, #toolbar section.toolbar { height: var(--eo-toolbar) !important; overflow: hidden; background: #fff !important; }
+#toolbar, #toolbar section.toolbar { height: var(--eo-toolbar) !important; overflow: hidden; background: var(--eo-bg) !important; }
 #toolbar section.toolbar { border-bottom: 1px solid var(--eo-border) !important; box-sizing: border-box; }
 #toolbar .box-controls {
   height: var(--eo-toolbar) !important; padding: 0 6px !important; box-sizing: border-box;
   display: flex !important; flex-wrap: nowrap !important; align-items: center !important;
-  background: #fff !important; border: 0 !important;
+  background: var(--eo-bg) !important; border: 0 !important;
 }
 #toolbar .box-controls .panel.static, #toolbar .box-controls .box-panels { display: flex !important; align-items: center; height: 32px; padding: 0 !important; margin: 0 !important; }
 #toolbar .box-controls .panel.active { display: flex !important; flex-wrap: nowrap !important; align-items: center; height: 32px; padding: 0 !important; }
 #toolbar .box-controls .group { height: 32px !important; padding: 0 !important; margin: 0 !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; flex-wrap: nowrap !important; }
 #toolbar .box-controls .elset { margin: 0 !important; height: 32px; display: flex !important; align-items: center; flex-wrap: nowrap !important; }
 #toolbar .box-controls .btn-slot { margin: 0 1px !important; }
-/* Dividers: thin grey lines between groups, ours instead of the editor's separators. */
+/* Dividers: thin lines between groups, ours instead of the editor's separators. */
 #toolbar .box-controls .separator { display: none !important; }
 #toolbar .box-controls .group:not(:first-child) { border-left: 1px solid var(--eo-border); padding-left: 5px !important; margin-left: 5px !important; height: 20px !important; }
 #toolbar .box-controls .panel.static .group { border-left: 0; padding-left: 0 !important; margin-left: 0 !important; }
 #toolbar .box-controls .box-panels { border-left: 1px solid var(--eo-border); padding-left: 5px !important; margin-left: 5px !important; height: 20px; }
-#toolbar .btn-toolbar { border-radius: 6px !important; }
-#toolbar .btn-toolbar.active:not(.disabled) { background: #e4e4e7 !important; }
+#toolbar .btn-toolbar { border-radius: var(--eo-radius) !important; }
+/* A pressed toggle (bold, an alignment): the primary colour, like a selected control in cowork. */
+#toolbar .btn-toolbar.active:not(.disabled) { background: var(--eo-selected) !important; }
+#toolbar .btn-toolbar.active:not(.disabled) svg.icon { color: var(--eo-primary) !important; fill: var(--eo-primary) !important; }
 /* The overflow ("more") button stays on the row, so buttons it takes in a narrow panel stay reachable. */
 #toolbar .more-box { height: 32px !important; display: none; align-items: center; margin-left: auto !important; }
 #toolbar .more-box[style*="block"] { display: flex !important; }
@@ -132,26 +179,50 @@ body, #viewport { top: 0 !important; }
 #toolbar .group:has(#slot-btn-markers) #slot-btn-borders { display: none !important; }
 
 /* ---- Formula bar ---- */
-#cell-editing-box { border-bottom: 1px solid var(--eo-border) !important; background: #fff !important; }
+#cell-editing-box, #cell-editing-box .ce-group-name, #cell-editing-box .ce-group-content,
+#cell-editing-box #ce-cell-name, #cell-editing-box #ce-cell-content {
+  background: var(--eo-bg) !important; color: var(--eo-fg) !important;
+}
+#cell-editing-box { border-bottom: 1px solid var(--eo-border) !important; }
 #cell-editing-box .ce-group-name { border-right: 1px solid var(--eo-border) !important; }
-#cell-editing-box #ce-cell-name { font-family: inherit !important; color: #18181b; }
+#cell-editing-box #ce-cell-name { font-family: inherit !important; }
 
-/* ---- Status bar of the spreadsheet: "+" and the sheet tabs, the sum at the right ---- */
+/* ---- Status bar of the spreadsheet: "+", the sheet tabs, the sum at the right ----
+   The tabs look like cowork's own panel tabs: plain text at 12px, the open sheet in the foreground colour
+   with a 2px primary line on its top edge (the tabs sit under the grid). */
 #status-zoom-box, #status-tabs-scroll, #status-btn-tabslist { display: none !important; }
-#statusbar, #statusbar .statusbar { background: #fff !important; box-shadow: none !important; }
+#statusbar, #statusbar .statusbar { background: var(--eo-bg) !important; box-shadow: none !important; }
 #statusbar .statusbar { border-top: 1px solid var(--eo-border) !important; box-sizing: border-box; }
 #statusbar .statusbar .status-group { border: 0 !important; }
 #status-addtabs-box { padding: 0 4px !important; }
 #status-sheets-bar-box { left: 36px !important; }
-#status-sheets-bar .nav-tabs { border: 0 !important; align-items: center; }
-#status-sheets-bar .nav-tabs > li, #status-sheets-bar .nav-tabs > li.active { background: transparent !important; box-shadow: none !important; border: 0 !important; margin: 0 2px !important; height: 24px !important; }
+#status-sheets-bar .nav-tabs { border: 0 !important; align-items: stretch; }
+#status-sheets-bar .nav-tabs > li, #status-sheets-bar .nav-tabs > li.active {
+  background: transparent !important; box-shadow: none !important; border: 0 !important;
+  margin: 0 !important; padding: 0 !important; height: 24px !important;
+}
 #status-sheets-bar .nav-tabs > li > span {
   font-family: inherit !important; font-size: 12px !important; font-weight: 400 !important; color: var(--eo-muted) !important;
-  height: 20px !important; line-height: 18px !important; margin-top: 2px !important; padding: 0 10px !important;
-  border: 1px solid transparent !important; border-radius: 6px !important; background: transparent !important; box-shadow: none !important;
+  height: 24px !important; line-height: 24px !important; margin: 0 !important; padding: 0 10px !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  box-shadow: inset 0 2px 0 transparent !important; box-sizing: border-box;
 }
+#status-sheets-bar .nav-tabs > li:not(.active) > span:hover { color: var(--eo-fg) !important; background: var(--eo-hover) !important; }
 #status-sheets-bar .nav-tabs > li > span:before, #status-sheets-bar .nav-tabs > li > span:after,
 #status-sheets-bar .nav-tabs > li:before, #status-sheets-bar .nav-tabs > li:after { display: none !important; }
-#status-sheets-bar .nav-tabs > li.active > span { color: #18181b !important; font-weight: 500 !important; background: #fff !important; border-color: var(--eo-border) !important; }
+#status-sheets-bar .nav-tabs > li.active > span {
+  color: var(--eo-fg) !important; font-weight: 500 !important; background: transparent !important;
+  box-shadow: inset 0 2px 0 var(--eo-primary) !important;
+}
 #status-math-average, #status-math-count, #status-math-min, #status-math-max { display: none !important; }
-#status-math-box { color: var(--eo-muted); font-size: 12px; padding-right: 8px; }
+#status-math-box, #status-math-box label { color: var(--eo-muted) !important; font-size: 12px !important; font-family: inherit !important; }
+#status-math-box { padding-right: 8px; }
+
+/* ---- Menus, lists and fields the editor opens ---- */
+.dropdown-menu, .menu-context {
+  background: var(--eo-popover) !important; color: var(--eo-popover-fg) !important;
+  border-color: var(--eo-border) !important; border-radius: var(--eo-radius) !important;
+}
+.dropdown-menu > li > a { color: var(--eo-popover-fg) !important; }
+.dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus { background: var(--eo-accent) !important; }
+.dropdown-menu .divider { background: var(--eo-border) !important; }

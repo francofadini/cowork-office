@@ -16,7 +16,8 @@ How it works:
   Open: xlsx/docx → x2t → `Editor.bin` → editor. Save: the editor's model → `Editor.bin` (the same writer
   "download as" uses) → x2t → xlsx/docx.
 - **cowork's look**: `src/editor-inner.css` is injected into the editor frame (one slim row of icon
-  buttons, white surfaces, grey borders and icons) and `editor.js` hands its canvas colours to the engine.
+  buttons, every control in the embedder's theme colours, only the cells and the page white) and
+  `editor.js` hands its canvas colours (grid headers, scroll bars, area around the page) to the engine.
 
 ## Build and try
 
@@ -32,7 +33,9 @@ node tools/serve.mjs 8461 site       # static server on 0.0.0.0:8461 (optional 3
 
 Open `http://macmini-de-franco:8461/test-parent.html?file=cell` (or `file=word`).
 Test page options: `lang=es`, `ui=full` (the editor's normal interface), `w=840&h=880&bare=1` (side-panel
-size, no test controls), `upload=1` (each save is also POSTed to the test server, written to `out/`).
+size, no test controls), `upload=1` (each save is also POSTed to the test server, written to `out/`),
+`appearance=cream|dark` (sends that palette; the "colours" picker changes it live, as does
+`setAppearance("dark")` from the console).
 Under a prefix, the way cowork serves it: `node tools/serve.mjs 8462 site /office-editor/x/`, then open
 `/office-editor/x/test-parent.html?file=cell`. Every URL the editor uses is relative.
 
@@ -70,6 +73,7 @@ cowork pins a release tag and its SHA-256.
 URL      editor.html?kind=cell|word&name=<file name>[&lang=en|es][&ui=full][&autosave=<ms>][&user=<name>]
 parent → {type:"open", bytes:ArrayBuffer, name}   open, or reopen when the file changed on disk
 parent → {type:"flush"}                           save now if there are unsaved edits
+parent → {type:"appearance", vars:{...}}          theme colours for the controls; any time, again on change
 editor → {type:"loaded"}                          listening; send "open"
 editor → {type:"ready", timings}                  open and editable (again after each "open")
 editor → {type:"dirty"}                           there are edits not saved yet
@@ -83,6 +87,14 @@ channel), and immediately on Ctrl/Cmd+S. `test-parent.html` is a minimal parent.
 Order: a parent can tell whether edits are unsaved from the last message alone. `dirty` comes when edits
 start; `save` means they are on disk. If the person edits while a save is converting, the editor sends
 `dirty` again right after that `save`, and saves those edits ~1 s later.
+
+Appearance: `vars` holds the embedder's theme variables by cowork's names, with or without the leading
+`--`: `background`, `foreground`, `muted-foreground`, `border`, `input`, `accent`, `primary`,
+`primary-foreground`, `popover`, `popover-foreground`, `font-sans`. Values are CSS (`#hex`, `oklch()`,
+`color-mix()`, a font stack); unknown names are ignored and a missing one falls back to the neutral
+look. They paint the toolbar, formula bar, row and column headers, sheet tabs, scroll bars, menus and
+the area around the page; the cells and the page stay white. Send it after `loaded` and whenever the
+theme changes: it survives every `open`.
 
 ## Files
 
