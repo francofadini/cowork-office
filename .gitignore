@@ -1,0 +1,8 @@
+# Downloads (untrusted, made by tools/fetch.sh) and build output
+/dl
+/site/
+/out/
+/shots/
+/.venv/
+/cowork-office.tar.gz
+.DS_Store

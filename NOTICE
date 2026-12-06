@@ -1,0 +1,25 @@
+cowork-office
+=============
+
+The Euro-Office spreadsheet and document editors packaged as static files for cowork, with no
+Document Server. This repository holds only the glue (src/) and the scripts that build the package
+(tools/). The release asset cowork-office.tar.gz contains:
+
+- editor/eo/ - Euro-Office web-apps and sdkjs from the Euro-Office Document Server 9.3.8 release
+  (https://github.com/Euro-Office/DocumentServer), only the desktop document and spreadsheet editors,
+  English and Spanish. Unchanged except that web-apps/vendor/socketio/socket.io.min.js is replaced by
+  src/socket-stub.js. Euro-Office is a modified version of ONLYOFFICE by Ascensio System SIA, licensed
+  AGPL-3.0-only with its section 7 terms; editor/eo/NOTICE, LICENSE.txt, LICENSE-CC.txt,
+  3rd-Party.txt and license/ are Euro-Office's own notices and are kept unchanged.
+  Source: https://github.com/Euro-Office
+- editor/eo/fonts/ - web fonts generated from Euro-Office's core-fonts with its allfontsgen tool;
+  each font's licence is in editor/eo/fonts-licenses/. editor/eo/dictionaries/ - en_US and es_ES
+  dictionaries with their licence files.
+- editor/x2t/x2t.js, x2t.wasm - x2t, ONLYOFFICE's document converter, compiled to WebAssembly by
+  CryptPad (https://github.com/cryptpad/onlyoffice-x2t-wasm, release v9.3.2+4), AGPL-3.0.
+- editor/editor.html, editor.js, editor.css, editor-inner.css, x2t/x2t-worker.js - our glue,
+  from src/ in this repository, AGPL-3.0 (see LICENSE).
+
+The editor shows a footer linking to the Euro-Office notice, the licence and the source.
+ONLYOFFICE is a trademark of Ascensio System SIA; this package is not affiliated with or endorsed by
+Ascensio System SIA or the Euro-Office project.

@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Editor embed test</title>
+  <style>
+    html, body { margin: 0; height: 100%; font: 13px -apple-system, "Segoe UI", sans-serif; }
+    body { display: flex; flex-direction: column; }
+    header { padding: 6px 10px; border-bottom: 1px solid #ddd; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #frame { flex: 1; border: 0; width: 100%; }
+    #log { height: 90px; overflow: auto; margin: 0; padding: 4px 10px; background: #f6f6f6; border-top: 1px solid #ddd; font: 11px ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <select id="file">
+      <option value="cell|samples/ventas.xlsx">ventas.xlsx (cell)</option>
+      <option value="word|samples/propuesta.docx">propuesta.docx (word)</option>
+    </select>
+    <button id="load">Load in iframe</button>
+    <button id="reopen" disabled>Reopen last save</button>
+    <button id="flush">Flush</button>
+    <a id="dl" download hidden>Download last save</a>
+    <label><input type="checkbox" id="upload"> also POST saves to the test server</label>
+  </header>
+  <iframe id="frame"></iframe>
+  <pre id="log"></pre>
+<script>
+  // A minimal parent: the same thing the cowork side panel would do.
+  var frame = document.getElementById("frame");
+  var logEl = document.getElementById("log");
+  var current = null;          // {kind, url, name, bytes}
+  var lastSave = null;
+  window.testState = { messages: [], saves: 0, ready: 0, lastReady: null, lastSaveTimings: null };
+  function log(s) { logEl.textContent = new Date().toISOString().slice(11, 23) + " " + s + "\n" + logEl.textContent; }
+
+  function load() {
+    var parts = document.getElementById("file").value.split("|");
+    var name = parts[1].split("/").pop();
+    current = { kind: parts[0], url: parts[1], name: name };
+    fetch(parts[1]).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      current.bytes = buf;
+      var lang = new URLSearchParams(location.search).get("lang") || "en";
+      var ui = new URLSearchParams(location.search).get("ui") || "small";
+      frame.src = "editor.html?kind=" + current.kind + "&name=" + encodeURIComponent(name) + "&lang=" + lang + "&ui=" + ui;
+      window.testState.t0 = performance.now();
+    });
+  }
+  function sendOpen(buf) {
+    var copy = buf.slice(0);
+    frame.contentWindow.postMessage({ type: "open", bytes: copy, name: current.name }, "*", [copy]);
+    window.testState.openSentAt = performance.now();
+  }
+
+  window.addEventListener("message", function (e) {
+    if (e.source !== frame.contentWindow) return;
+    var m = e.data;
+    window.testState.messages.push(m.type);
+    if (m.type === "loaded") { log("loaded → sending open"); sendOpen(current.bytes); }
+    else if (m.type === "ready") {
+      window.testState.ready++;
+      window.testState.lastReady = m.timings;
+      window.testState.readyAt = Math.round(performance.now());
+      window.testState.readyFromParent = Math.round(performance.now() - window.testState.openSentAt);
+      log("ready " + JSON.stringify(m.timings) + " parent-measured open→ready " + window.testState.readyFromParent + " ms");
+    } else if (m.type === "save") {
+      window.testState.saves++;
+      window.testState.lastSaveTimings = m.timings;
+      lastSave = m.bytes;
+      var dl = document.getElementById("dl");
+      dl.href = URL.createObjectURL(new Blob([m.bytes]));
+      dl.download = "saved-" + m.name; dl.hidden = false;
+      document.getElementById("reopen").disabled = false;
+      log("save " + m.bytes.byteLength + " bytes " + JSON.stringify(m.timings));
+      if (document.getElementById("upload").checked || new URLSearchParams(location.search).get("upload")) {
+        fetch("__save/" + encodeURIComponent("saved-" + m.name), { method: "POST", body: m.bytes.slice(0) })
+          .then(function (r) { log("uploaded: " + r.status); });
+      }
+    } else log(m.type + " " + (m.message || ""));
+  });
+  document.getElementById("load").onclick = load;
+  document.getElementById("reopen").onclick = function () { if (lastSave) sendOpen(lastSave); };
+  document.getElementById("flush").onclick = function () { frame.contentWindow.postMessage({ type: "flush" }, "*"); };
+  var q = new URLSearchParams(location.search);
+  if (q.get("w")) { frame.style.flex = "none"; frame.style.width = q.get("w") + "px"; frame.style.height = (q.get("h") || 900) + "px"; frame.style.border = "1px solid #e5e5e5"; }
+  if (q.get("bare")) { document.querySelector("header").style.display = "none"; logEl.style.display = "none"; }
+  var pick = q.get("file");
+  if (pick) { document.getElementById("file").selectedIndex = pick === "word" ? 1 : 0; load(); }
+</script>
+</body>
+</html>
