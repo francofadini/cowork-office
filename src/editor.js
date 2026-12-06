@@ -21,7 +21,7 @@
   var kind = qs.get("kind") === "word" ? "word" : "cell";
   var lang = qs.get("lang") || "en";
   var name = qs.get("name") || (kind === "word" ? "Document.docx" : "Workbook.xlsx");
-  var CSS_VERSION = 12;
+  var CSS_VERSION = 13;
   var AUTOSAVE_MS = Number(qs.get("autosave") || 1000);
 
   var parentWin = window.parent !== window ? window.parent : null;
@@ -262,14 +262,18 @@
   var APPEARANCE_VARS = ["background", "foreground", "muted-foreground", "border", "input", "accent",
     "primary", "primary-foreground", "popover", "popover-foreground", "font-sans"];
   var appearance = {};
+  // The same colours again change nothing (no restyle, no redraw). A reopen still gets them:
+  // injectInnerCss applies the current ones to the new editor frame.
   function setAppearance(vars) {
-    appearance = {};
+    var next = {};
     if (vars && typeof vars === "object") {
       APPEARANCE_VARS.forEach(function (n) {
         var v = vars["--" + n] != null ? vars["--" + n] : vars[n];
-        if (typeof v === "string" && v.trim()) appearance[n] = v.trim();
+        if (typeof v === "string" && v.trim()) next[n] = v.trim();
       });
     }
+    if (APPEARANCE_VARS.every(function (n) { return next[n] === appearance[n]; })) return;
+    appearance = next;
     applyAppearance(document);
     var w = innerWindow();
     if (w && w.document.getElementById("eo-inner-css")) {

@@ -79,18 +79,23 @@
   --canvas-cell-title-border-selected: var(--eo-input) !important;
   --canvas-cell-title-text: var(--eo-muted) !important;
   --canvas-select-all-icon: var(--eo-input) !important;
-  --canvas-scroll-thumb: var(--eo-bg) !important;
-  --canvas-scroll-thumb-hover: var(--eo-accent) !important;
-  --canvas-scroll-thumb-pressed: var(--eo-input) !important;
-  --canvas-scroll-thumb-border: var(--eo-border) !important;
-  --canvas-scroll-thumb-border-hover: var(--eo-input) !important;
-  --canvas-scroll-thumb-border-pressed: var(--eo-muted) !important;
+  /* Scroll bars: a thumb in the input colour, which reads on light and dark backgrounds alike, one step
+     towards the text colour on hover and another while dragged. */
+  --eo-thumb: var(--eo-input);
+  --eo-thumb-hover: color-mix(in srgb, var(--eo-input) 75%, var(--eo-fg));
+  --eo-thumb-pressed: color-mix(in srgb, var(--eo-input) 60%, var(--eo-fg));
+  --canvas-scroll-thumb: var(--eo-thumb) !important;
+  --canvas-scroll-thumb-hover: var(--eo-thumb-hover) !important;
+  --canvas-scroll-thumb-pressed: var(--eo-thumb-pressed) !important;
+  --canvas-scroll-thumb-border: var(--eo-thumb) !important;
+  --canvas-scroll-thumb-border-hover: var(--eo-thumb-hover) !important;
+  --canvas-scroll-thumb-border-pressed: var(--eo-thumb-pressed) !important;
   --canvas-scroll-arrow: var(--eo-muted) !important;
   --canvas-scroll-arrow-hover: var(--eo-fg) !important;
   --canvas-scroll-arrow-pressed: var(--eo-fg) !important;
-  --canvas-scroll-thumb-target: var(--eo-input) !important;
-  --canvas-scroll-thumb-target-hover: var(--eo-muted) !important;
-  --canvas-scroll-thumb-target-pressed: var(--eo-muted) !important;
+  --canvas-scroll-thumb-target: var(--eo-muted) !important;
+  --canvas-scroll-thumb-target-hover: var(--eo-fg) !important;
+  --canvas-scroll-thumb-target-pressed: var(--eo-fg) !important;
   --canvas-page-border: var(--eo-border) !important;
 }
 body { font-family: var(--eo-font) !important; background: var(--eo-bg) !important; color: var(--eo-fg); }
