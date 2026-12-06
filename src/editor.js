@@ -8,7 +8,8 @@
  *   editor → {type:"loaded"}                          the page listens (send "open" now)
  *   editor → {type:"ready", timings}                  the document is open and editable
  *   editor → {type:"save", bytes:ArrayBuffer, name}   a real .xlsx/.docx with the current content
- *   editor → {type:"dirty"}                           there are edits not saved yet
+ *   editor → {type:"dirty"}                           there are edits not saved yet (sent again right
+ *                                                     after a "save" if edits arrived during it)
  *   editor → {type:"error", message}
  * Saves happen on their own ~1 s after the last edit, and at once on Ctrl/Cmd+S.
  */
@@ -350,6 +351,9 @@
       if (seq !== openSeq) return;
       var bytes = r.data.buffer.slice(r.data.byteOffset, r.data.byteOffset + r.data.byteLength);
       post({ type: "save", bytes: bytes, name: name, timings: { serializeMs: serializeMs, x2tSaveMs: r.ms, totalMs: Math.round(performance.now() - t0) } }, [bytes]);
+      // Edits made while converting sent "dirty" before this "save": say it again so the parent knows
+      // edits remain. markDirty's timer already scheduled the save for them.
+      if (dirty) post({ type: "dirty" });
     }).catch(function (err) {
       dirty = true;
       post({ type: "error", message: "Could not save the file: " + err.message });

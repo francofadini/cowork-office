@@ -80,6 +80,10 @@ editor → {type:"error", message}
 Saving: automatic ~1 s after the last edit (the editor reports each change through its co-editing
 channel), and immediately on Ctrl/Cmd+S. `test-parent.html` is a minimal parent.
 
+Order: a parent can tell whether edits are unsaved from the last message alone. `dirty` comes when edits
+start; `save` means they are on disk. If the person edits while a save is converting, the editor sends
+`dirty` again right after that `save`, and saves those edits ~1 s later.
+
 ## Files
 
 - `src/` our code: `editor.html|js|css`, `editor-inner.css` (cowork's look, injected into the editor
