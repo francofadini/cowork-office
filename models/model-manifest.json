@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25T05:47:00Z",
+  "updatedAt": "2026-12-26T10:03:52Z",
   "compatibility": [
     {
       "driver": "codex",
@@ -1199,7 +1199,9 @@
         {
           "slug": "claude-opus-4-5",
           "name": "Claude Opus 4.5",
+          "aliases": ["opus-4.5", "claude-opus-4.5", "claude-opus-4-5-20251101"],
           "status": "legacy",
+          "retirement": { "date": "2027-01-22", "replacement": "claude-opus-5-6" },
           "profile": "opus-4-5"
         },
         {
@@ -1245,6 +1247,24 @@
       "profiles": {},
       "models": [
         {
+          "slug": "gemini-4-neon",
+          "name": "Gemini Neon",
+          "status": "current",
+          "releasedAt": "2026-11-18"
+        },
+        {
+          "slug": "gemini-helium",
+          "name": "Gemini Helium",
+          "status": "current",
+          "releasedAt": "2026-12-18"
+        },
+        {
+          "slug": "gemini-4-hydrogen",
+          "name": "Gemini Hydrogen",
+          "status": "current",
+          "releasedAt": "2026-11-12"
+        },
+        {
           "slug": "gemini-4-carbon",
           "name": "Gemini 4 Carbon",
           "status": "current",
@@ -1253,7 +1273,7 @@
         {
           "slug": "gemini-4-argon",
           "name": "Gemini 4 Argon",
-          "status": "current"
+          "status": "legacy"
         },
         {
           "slug": "gemini-3.8-flash",
