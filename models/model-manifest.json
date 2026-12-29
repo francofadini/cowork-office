@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T17:23:58Z",
+  "updatedAt": "2026-12-29T12:58:29Z",
   "compatibility": [
     {
       "driver": "codex",
@@ -713,7 +713,6 @@
           "adapter": {
             "claudeCode": {
               "effortMap": {
-                "xhigh": "max",
                 "ultrathink": null
               },
               "fixedContextWindowTokens": 1000000
@@ -974,7 +973,6 @@
           "adapter": {
             "claudeCode": {
               "effortMap": {
-                "max": "high",
                 "ultrathink": null
               },
               "modelSuffixes": {
